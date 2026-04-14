@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meme Me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0c14;
+  --surface: #19162a;
+  --surface2: #221e36;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --accent: #c8f546;
+  --accent-dim: rgba(200,245,70,0.15);
+  --accent-dark: #8ab52a;
+  --purple: #9b7cff;
+  --purple-dim: rgba(155,124,255,0.15);
+  --pink: #ff6eb4;
+  --pink-dim: rgba(255,110,180,0.12);
+  --text: #f0eeff;
+  --text2: rgba(240,238,255,0.55);
+  --text3: rgba(240,238,255,0.3);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100%;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ── Screens ─────────────────────────────── */
+.screen { display: none; min-height: 100vh; padding: 0; animation: fadeIn 0.3s ease; }
+.screen.active { display: flex; flex-direction: column; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+/* ── Typography ──────────────────────────── */
+h1,h2,h3 { font-family: 'Syne', sans-serif; }
+.wordmark {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: -0.5px;
+  color: var(--accent);
+}
+.wordmark span { color: var(--text); }
+
+/* ── Buttons ─────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 22px; border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+  cursor: pointer; border: 1px solid var(--border2);
+  background: var(--surface2); color: var(--text);
+  transition: all 0.15s; user-select: none;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: var(--accent); color: #0e0c14; border-color: var(--accent); font-weight: 700;
+}
+.btn-primary:hover { background: #d8ff55; color: #0e0c14; }
+.btn-winner {
+  background: var(--purple); color: #fff; border-color: var(--purple); font-weight: 600;
+}
+.btn-winner:hover { background: #b090ff; }
+.btn-sm { padding: 7px 14px; font-size: 13px; }
+.btn-full { width: 100%; }
+.btn:disabled { opacity: 0.4; pointer-events: none; }
+
+/* ── Inputs ──────────────────────────────── */
+input[type=text], input[type=url], input[type=file], select, textarea {
+  width: 100%; padding: 11px 14px;
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif; font-size: 14px;
+  outline: none; transition: border-color 0.15s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+input::placeholder, textarea::placeholder { color: var(--text3); }
+select option { background: var(--surface2); }
+label.field-label { display: block; font-size: 12px; color: var(--text3); margin-bottom: 6px; letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* ── Cards ───────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.card + .card, .card + .btn, .btn + .card { margin-top: 12px; }
+
+/* ── Misc ────────────────────────────────── */
+.row { display: flex; gap: 10px; align-items: flex-start; }
+.flex1 { flex: 1; }
+.gap-sm { gap: 6px; }
+.mt-sm { margin-top: 8px; }
+.mt { margin-top: 14px; }
+.mt-lg { margin-top: 22px; }
+.divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+.text-muted { color: var(--text2); font-size: 13px; }
+.text-sm { font-size: 13px; }
+.badge {
+  display: inline-block; padding: 3px 10px;
+  border-radius: 20px; font-size: 11px; font-weight: 500;
+  background: var(--accent-dim); color: var(--accent);
+  border: 1px solid rgba(200,245,70,0.25);
+}
+.badge-purple { background: var(--purple-dim); color: var(--purple); border-color: rgba(155,124,255,0.25); }
+.badge-pink { background: var(--pink-dim); color: var(--pink); border-color: rgba(255,110,180,0.25); }
+
+/* ── Nav bar ─────────────────────────────── */
+.nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: var(--bg); z-index: 10;
+}
+
+/* ── Scrollable content area ─────────────── */
+.content { flex: 1; overflow-y: auto; padding: 20px; max-width: 540px; margin: 0 auto; width: 100%; }
+
+/* ══ LANDING SCREEN ══════════════════════════════════════════════════ */
+#screen-landing {
+  align-items: center; justify-content: center;
+  background: var(--bg);
+  padding: 40px 24px;
+  text-align: center;
+}
+.landing-logo {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: clamp(52px, 12vw, 96px);
+  line-height: 1; letter-spacing: -2px;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.landing-logo span { color: var(--text); }
+.landing-sub {
+  font-size: 16px; color: var(--text2);
+  margin-bottom: 48px; font-weight: 300;
+}
+.landing-actions { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 320px; }
+.landing-actions .btn { padding: 16px 22px; font-size: 16px; }
+.landing-actions .btn-primary { font-size: 16px; }
+.landing-divider {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em;
+}
+.landing-divider::before, .landing-divider::after {
+  content: ''; flex: 1; border-top: 1px solid var(--border);
+}
+.join-row { display: flex; gap: 8px; width: 100%; max-width: 320px; }
+.join-row input { text-transform: uppercase; letter-spacing: 3px; font-size: 16px; font-weight: 500; text-align: center; }
+.join-row input::placeholder { letter-spacing: 1px; font-size: 14px; font-weight: 400; }
+#landing-error { font-size: 13px; color: var(--pink); min-height: 20px; }
+
+/* ══ HOST LOBBY ═══════════════════════════════════════════════════════ */
+.player-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.player-chip {
+  padding: 5px 12px; border-radius: 20px;
+  font-size: 12px; font-weight: 500;
+  background: var(--surface2); color: var(--text2);
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+.player-chip.connected { color: var(--accent); border-color: rgba(200,245,70,0.3); background: var(--accent-dim); }
+.room-code-display {
+  font-family: 'Syne', sans-serif; font-size: 42px; font-weight: 800;
+  letter-spacing: 8px; color: var(--accent); margin: 8px 0 4px;
+}
+.qr-wrap { margin: 12px auto; }
+
+/* ── Library thumbnails ──────────────────── */
+.lib-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 8px; }
+.lib-thumb {
+  aspect-ratio: 1; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); cursor: pointer; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--text3); text-align: center; padding: 6px;
+  transition: border-color 0.15s;
+}
+.lib-thumb:hover { border-color: var(--accent); color: var(--accent); }
+.lib-thumb.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+.lib-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ── Image preview ───────────────────────── */
+.img-preview-box {
+  width: 100%; min-height: 140px; background: var(--surface2);
+  border: 1px dashed var(--border2); border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; margin-top: 8px;
+}
+.img-preview-box img { max-width: 100%; max-height: 200px; object-fit: contain; }
+.img-preview-box .placeholder-text { color: var(--text3); font-size: 13px; }
+
+/* ══ TV DISPLAY ═══════════════════════════════════════════════════════ */
+#screen-tv {
+  background: #08060f;
+  font-family: 'Syne', sans-serif;
+}
+.tv-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 32px; border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.tv-wordmark { font-size: 22px; font-weight: 800; color: var(--accent); }
+.tv-wordmark span { color: var(--text); }
+.tv-body { flex: 1; display: flex; gap: 0; overflow: hidden; }
+.tv-main { flex: 1; padding: 28px 32px; display: flex; flex-direction: column; gap: 20px; }
+.tv-sidebar { width: 280px; border-left: 1px solid rgba(255,255,255,0.06); padding: 24px 20px; display: flex; flex-direction: column; gap: 20px; }
+.tv-meme-frame {
+  flex: 1; background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; min-height: 200px; position: relative;
+}
+.tv-meme-frame img { max-width: 100%; max-height: 360px; object-fit: contain; }
+.tv-meme-placeholder { color: rgba(255,255,255,0.2); font-size: 14px; font-family: 'DM Sans',sans-serif; }
+.tv-caption-bar {
+  background: var(--accent); color: #0e0c14;
+  border-radius: 10px; padding: 14px 20px;
+  font-size: 18px; font-weight: 800; letter-spacing: -0.3px;
+  min-height: 54px; display: flex; align-items: center;
+  font-family: 'Syne', sans-serif;
+  transition: all 0.4s;
+}
+.tv-section-label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px; font-weight: 500; letter-spacing: 0.12em;
+  text-transform: uppercase; color: rgba(255,255,255,0.3);
+  margin-bottom: 10px;
+}
+.tv-players-list { display: flex; flex-direction: column; gap: 6px; }
+.tv-player-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px; border-radius: 8px; background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+}
+.tv-player-row .pname { font-weight: 500; color: rgba(255,255,255,0.8); }
+.tv-player-row .pscore { font-weight: 700; color: var(--accent); font-size: 15px; }
+.tv-player-row.submitted { border-color: rgba(155,124,255,0.3); background: rgba(155,124,255,0.07); }
+.tv-player-row.judge { border-color: rgba(200,245,70,0.25); background: rgba(200,245,70,0.05); }
+.tv-player-row .ptag { font-size: 10px; color: var(--text3); margin-left: 4px; }
+.tv-join-block { text-align: center; }
+.tv-join-url { font-size: 11px; color: rgba(255,255,255,0.3); margin-bottom: 6px; font-family:'DM Sans',sans-serif; }
+.tv-join-code { font-size: 32px; font-weight: 800; color: var(--accent); letter-spacing: 6px; }
+.tv-round-info { font-family:'DM Sans',sans-serif; font-size: 12px; color: rgba(255,255,255,0.3); margin-top: 4px; }
+.tv-submissions-list { display: flex; flex-direction: column; gap: 5px; }
+.tv-sub-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(155,124,255,0.5); flex-shrink: 0;
+}
+.tv-sub-row {
+  display: flex; align-items: center; gap: 8px;
+  font-family:'DM Sans',sans-serif; font-size: 12px;
+  color: rgba(255,255,255,0.4); padding: 5px 0;
+}
+.tv-sub-row.received { color: rgba(155,124,255,0.9); }
+.tv-sub-row.received .tv-sub-dot { background: var(--purple); }
+.winner-flash {
+  background: var(--purple) !important; color: #fff !important;
+  animation: winnerPulse 0.6s ease;
+}
+@keyframes winnerPulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+/* ══ HOST ROUND PANEL ═════════════════════════════════════════════════ */
+.submission-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; border-radius: var(--radius-sm);
+  background: var(--surface2); border: 1px solid var(--border);
+  gap: 12px; transition: border-color 0.2s;
+}
+.submission-row:hover { border-color: var(--border2); }
+.submission-row.winner-row { border-color: rgba(155,124,255,0.5); background: var(--purple-dim); }
+.submission-player { font-size: 11px; color: var(--text3); margin-bottom: 2px; }
+.submission-phrase { font-size: 14px; color: var(--text); }
+
+/* ══ PLAYER SCREEN ════════════════════════════════════════════════════ */
+.phrase-card {
+  padding: 14px 16px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface2);
+  font-size: 14px; cursor: pointer; margin-bottom: 8px;
+  transition: all 0.15s; color: var(--text);
+  position: relative;
+}
+.phrase-card:hover { border-color: var(--purple); background: var(--purple-dim); }
+.phrase-card.selected {
+  border-color: var(--accent); background: var(--accent-dim);
+  color: var(--accent);
+}
+.phrase-card.submitted {
+  border-color: rgba(155,124,255,0.4); background: var(--purple-dim);
+  color: var(--purple); cursor: default; pointer-events: none;
+}
+.phrase-num {
+  position: absolute; top: 8px; right: 10px;
+  font-size: 10px; color: var(--text3); font-weight: 500;
+}
+.player-meme-frame {
+  width: 100%; min-height: 160px; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.player-meme-frame img { max-width: 100%; max-height: 220px; object-fit: contain; }
+.judge-view-phrase {
+  padding: 14px 16px; border-radius: var(--radius-sm);
+  background: var(--surface2); border: 1px solid var(--border);
+  font-size: 14px; margin-bottom: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.status-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
+}
+.status-pill.waiting { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+.status-pill.active { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(200,245,70,0.3); }
+.status-pill.submitted { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(155,124,255,0.3); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+/* ── Toast ───────────────────────────────── */
+.toast-wrap { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 999; pointer-events: none; }
+.toast {
+  background: var(--surface); border: 1px solid var(--border2);
+  color: var(--text); padding: 11px 20px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 500; white-space: nowrap;
+  opacity: 0; transform: translateY(12px); transition: all 0.25s;
+}
+.toast.show { opacity: 1; transform: none; }
+
+/* ── Tabs ────────────────────────────────── */
+.tab-bar {
+  display: flex; border-bottom: 1px solid var(--border); padding: 0 20px;
+  position: sticky; top: 57px; background: var(--bg); z-index: 5;
+}
+.tab {
+  padding: 13px 16px; font-size: 13px; font-weight: 500; cursor: pointer;
+  color: var(--text2); border-bottom: 2px solid transparent; background: none; border-top: none; border-left: none; border-right: none;
+  margin-bottom: -1px; font-family: 'DM Sans', sans-serif;
+  transition: color 0.15s;
+}
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── Score badge ─────────────────────────── */
+.score-tag {
+  display: inline-block; min-width: 24px; height: 24px; line-height: 24px;
+  text-align: center; border-radius: 6px; font-size: 12px; font-weight: 700;
+  background: var(--accent-dim); color: var(--accent); padding: 0 6px;
+}
+
+/* ── Responsive ──────────────────────────── */
+@media(max-width:640px) {
+  .tv-body { flex-direction: column; }
+  .tv-sidebar { width: 100%; border-left: none; border-top: 1px solid rgba(255,255,255,0.06); }
+  .tv-nav { padding: 14px 16px; }
+  .tv-main { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LANDING ═══════════════════════════════════════════════════════ -->
+<div id="screen-landing" class="screen active">
+  <div style="font-size:clamp(60px,14vw,108px);font-family:'Syne',sans-serif;font-weight:800;color:var(--accent);letter-spacing:-3px;line-height:1;">Meme<span style="color:var(--text);">Me</span></div>
+  <p style="color:var(--text2);font-size:15px;margin:10px 0 44px;font-weight:300;">The party game where your captions do the talking.</p>
+  <div class="landing-actions">
+    <button class="btn btn-primary" onclick="goHostSetup()">Host a game</button>
+    <div class="landing-divider">or join</div>
+    <div style="width:100%;">
+      <div class="row gap-sm">
+        <input type="text" id="join-name" placeholder="Your name" style="flex:1.2;">
+        <input type="text" id="join-code" placeholder="CODE" maxlength="6" style="flex:0.8;text-align:center;letter-spacing:3px;text-transform:uppercase;">
+      </div>
+      <div style="margin-top:8px;">
+        <button class="btn btn-full" onclick="joinGame()" style="font-size:15px;padding:13px;">Join game</button>
+      </div>
+    </div>
+    <div id="landing-error"></div>
+    <div style="margin-top:16px;">
+      <button class="btn btn-full" onclick="goTV()" style="border-style:dashed;color:var(--text2);">Open TV display</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HOST LOBBY ═════════════════════════════════════════════════════ -->
+<div id="screen-host-lobby" class="screen">
+  <div class="nav">
+    <div class="wordmark">Meme<span>Me</span></div>
+    <span class="badge">Host</span>
+  </div>
+  <div class="tab-bar">
+    <button class="tab active" onclick="hostTab('lobby')">Lobby</button>
+    <button class="tab" onclick="hostTab('round')">Round setup</button>
+    <button class="tab" onclick="hostTab('submissions')">Submissions</button>
+    <button class="tab" onclick="hostTab('scores')">Scores</button>
+  </div>
+
+  <!-- Lobby tab -->
+  <div id="htab-lobby" class="content">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">Room code</div>
+      <div class="room-code-display" id="lobby-code">——</div>
+      <div style="font-size:12px;color:var(--text2);">Players join at <strong style="color:var(--text);">meme.party</strong> or scan below</div>
+      <div class="qr-wrap">
+        <svg id="qr-svg" width="110" height="110" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+          <rect width="110" height="110" fill="#19162a" rx="10"/>
+          <g fill="#c8f546">
+            <rect x="10" y="10" width="36" height="36" rx="4"/>
+            <rect x="14" y="14" width="28" height="28" fill="#19162a" rx="2"/>
+            <rect x="18" y="18" width="20" height="20" rx="2"/>
+            <rect x="64" y="10" width="36" height="36" rx="4"/>
+            <rect x="68" y="14" width="28" height="28" fill="#19162a" rx="2"/>
+            <rect x="72" y="18" width="20" height="20" rx="2"/>
+            <rect x="10" y="64" width="36" height="36" rx="4"/>
+            <rect x="14" y="68" width="28" height="28" fill="#19162a" rx="2"/>
+            <rect x="18" y="72" width="20" height="20" rx="2"/>
+            <rect x="52" y="10" width="8" height="8"/><rect x="62" y="10" width="8" height="8"/>
+            <rect x="52" y="20" width="8" height="8"/><rect x="52" y="30" width="8" height="8"/>
+            <rect x="10" y="52" width="8" height="8"/><rect x="20" y="52" width="8" height="8"/><rect x="30" y="52" width="8" height="8"/>
+            <rect x="52" y="52" width="8" height="8"/><rect x="62" y="52" width="8" height="8"/><rect x="72" y="52" width="8" height="8"/><rect x="82" y="52" width="8" height="8"/><rect x="92" y="52" width="8" height="8"/>
+            <rect x="52" y="62" width="8" height="8"/><rect x="72" y="62" width="8" height="8"/><rect x="82" y="62" width="8" height="8"/>
+            <rect x="62" y="72" width="8" height="8"/><rect x="82" y="72" width="8" height="8"/><rect x="92" y="72" width="8" height="8"/>
+            <rect x="52" y="82" width="8" height="8"/><rect x="72" y="82" width="8" height="8"/>
+            <rect x="62" y="92" width="8" height="8"/><rect x="82" y="92" width="8" height="8"/><rect x="92" y="92" width="8" height="8"/>
+          </g>
+        </svg>
+      </div>
+      <button class="btn btn-sm" onclick="regenCode()">New code</button>
+    </div>
+
+    <div class="card mt">
+      <div class="text-sm" style="font-weight:500;margin-bottom:10px;">Players in room <span id="player-count" class="badge" style="margin-left:4px;">0</span></div>
+      <div class="player-chips" id="lobby-players">
+        <span style="color:var(--text3);font-size:13px;">No players yet</span>
+      </div>
+      <div class="mt">
+        <button class="btn btn-sm" onclick="addDemoPlayers()">+ Add demo players</button>
+      </div>
+    </div>
+
+    <div class="mt-lg">
+      <button class="btn btn-primary btn-full" style="padding:15px;font-size:15px;" onclick="hostTab('round')">Set up round →</button>
+    </div>
+  </div>
+
+  <!-- Round setup tab -->
+  <div id="htab-round" class="content" style="display:none;">
+    <div class="card">
+      <div style="font-weight:500;margin-bottom:14px;">Round image</div>
+
+      <label class="field-label">From your device</label>
+      <input type="file" id="host-upload" accept="image/*" onchange="handleUpload(event)">
+
+      <div class="mt">
+        <label class="field-label">Paste image URL</label>
+        <div class="row">
+          <input type="url" id="host-url" placeholder="https://..." class="flex1">
+          <button class="btn btn-sm" onclick="loadFromUrl()">Load</button>
+        </div>
+      </div>
+
+      <div class="mt">
+        <label class="field-label">Meme library</label>
+        <div class="lib-grid" id="lib-grid"></div>
+      </div>
+
+      <div class="img-preview-box mt" id="host-preview">
+        <span class="placeholder-text">No image selected</span>
+      </div>
+    </div>
+
+    <div class="card mt">
+      <div style="font-weight:500;margin-bottom:14px;">Round settings</div>
+      <label class="field-label">Judge for this round</label>
+      <select id="judge-select"><option value="">— Select judge —</option></select>
+      <div class="mt">
+        <label class="field-label">Phrases per player</label>
+        <select id="phrase-count">
+          <option value="5">5 phrases + 1 custom write-in</option>
+          <option value="7">7 phrases + 1 custom write-in</option>
+          <option value="3">3 phrases + 1 custom write-in</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="mt-lg">
+      <button class="btn btn-primary btn-full" style="padding:15px;font-size:15px;" onclick="startRound()">Deal cards &amp; start round →</button>
+      <div id="round-error" style="margin-top:8px;font-size:13px;color:var(--pink);"></div>
+    </div>
+  </div>
+
+  <!-- Submissions tab -->
+  <div id="htab-submissions" class="content" style="display:none;">
+    <div class="card" style="margin-bottom:12px;">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:6px;">Round image</div>
+      <div class="img-preview-box" id="host-sub-preview" style="min-height:100px;">
+        <span class="placeholder-text">No image selected</span>
+      </div>
+    </div>
+    <div style="font-weight:500;margin-bottom:10px;">Submissions <span id="sub-count" class="badge-purple badge">0</span></div>
+    <div id="submissions-list">
+      <p class="text-muted">No submissions yet. Start a round first.</p>
+    </div>
+    <div style="margin-top:16px;">
+      <button class="btn btn-sm" onclick="hostTab('round')" style="color:var(--text2);">← Back to round setup</button>
+    </div>
+  </div>
+
+  <!-- Scores tab -->
+  <div id="htab-scores" class="content" style="display:none;">
+    <div style="font-weight:500;margin-bottom:12px;">Scoreboard</div>
+    <div id="score-list-host">
+      <p class="text-muted">No scores yet.</p>
+    </div>
+    <div class="mt-lg">
+      <button class="btn btn-sm" style="color:var(--pink);border-color:rgba(255,110,180,0.3);" onclick="resetScores()">Reset all scores</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TV DISPLAY ═════════════════════════════════════════════════════ -->
+<div id="screen-tv" class="screen">
+  <div class="tv-nav">
+    <div class="tv-wordmark">Meme<span>Me</span></div>
+    <div class="tv-join-block">
+      <div class="tv-join-url">join at meme.party</div>
+      <div class="tv-join-code" id="tv-code">——</div>
+      <div class="tv-round-info" id="tv-round-info">Waiting to start</div>
+    </div>
+  </div>
+  <div class="tv-body">
+    <div class="tv-main">
+      <div class="tv-meme-frame" id="tv-meme-frame">
+        <span class="tv-meme-placeholder">Waiting for host to select image...</span>
+      </div>
+      <div class="tv-caption-bar" id="tv-caption">—</div>
+    </div>
+    <div class="tv-sidebar">
+      <div>
+        <div class="tv-section-label">Players</div>
+        <div class="tv-players-list" id="tv-players-list"></div>
+      </div>
+      <div>
+        <div class="tv-section-label">Submissions</div>
+        <div class="tv-submissions-list" id="tv-subs-list">
+          <div class="tv-sub-row">Waiting for round...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PLAYER SCREEN ══════════════════════════════════════════════════ -->
+<div id="screen-player" class="screen">
+  <div class="nav">
+    <div class="wordmark">Meme<span>Me</span></div>
+    <div id="player-status-pill" class="status-pill waiting"><span class="dot"></span>Waiting</div>
+  </div>
+  <div class="content">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div>
+        <div style="font-size:18px;font-weight:500;font-family:'Syne',sans-serif;" id="player-greeting">Hey there!</div>
+        <div style="font-size:13px;color:var(--text2);" id="player-room-label">Room ——</div>
+      </div>
+      <span id="player-score-badge" class="score-tag">0</span>
+    </div>
+
+    <div id="player-waiting-msg" class="card" style="text-align:center;padding:28px 20px;">
+      <div style="font-size:28px;margin-bottom:10px;">⏳</div>
+      <div style="font-weight:500;">Waiting for host</div>
+      <div class="text-muted mt-sm">The host will start the round soon.</div>
+    </div>
+
+    <div id="player-game-area" style="display:none;">
+      <div class="player-meme-frame" id="player-meme-frame">
+        <span style="color:var(--text3);font-size:13px);">Loading image...</span>
+      </div>
+
+      <div id="player-judge-msg" style="display:none;" class="card mt" style="text-align:center;">
+        <div style="font-weight:500;font-family:'Syne',sans-serif;margin-bottom:4px;">You're the judge!</div>
+        <div class="text-muted">Wait for everyone to submit, then pick your favourite below.</div>
+      </div>
+
+      <div id="player-phrase-area" style="margin-top:16px;">
+        <div style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:10px;">Your catchphrases — pick one to submit:</div>
+        <div id="phrase-list"></div>
+        <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:4px;">
+          <label class="field-label">Write your own</label>
+          <div class="row">
+            <input type="text" id="custom-phrase-input" placeholder="Type something clever..." class="flex1" maxlength="120">
+            <button class="btn btn-sm" onclick="useCustomPhrase()">Use</button>
+          </div>
+        </div>
+        <div class="mt">
+          <button class="btn btn-primary btn-full" id="submit-btn" onclick="submitPhrase()" style="padding:14px;font-size:14px;">Submit phrase</button>
+        </div>
+        <div id="submit-feedback" style="margin-top:8px;font-size:13px;color:var(--text2);min-height:18px;"></div>
+      </div>
+
+      <div id="judge-pick-area" style="display:none;margin-top:16px;">
+        <div style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:10px;">Pick the winner:</div>
+        <div id="judge-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-wrap"><div class="toast" id="toast"></div></div>
+
+<script>
+// ══ STATE ══════════════════════════════════════════════════════════════
+const PHRASES = [
+  "When you finally understand the assignment",
+  "Nobody asked but here we are",
+  "This is fine. Everything is fine.",
+  "I'm not mad, I'm disappointed",
+  "We do a little trolling",
+  "Bold of you to assume I have a plan",
+  "Ah yes, a fellow person of culture",
+  "I too enjoy the cinema",
+  "Why is it doing that? Why would it do that?",
+  "Perfectly balanced, as all things should be",
+  "You merely adopted the chaos",
+  "Big if true",
+  "Me explaining to my mom why I need this",
+  "No thoughts, head empty",
+  "That's a you problem",
+  "First time?",
+  "One does not simply...",
+  "Instructions unclear, achieved something else entirely",
+  "Sir, this is a Wendy's",
+  "I am speed",
+  "Allow us to introduce ourselves",
+  "We don't do that here",
+  "Surprised Pikachu face",
+  "Pain.",
+  "Not all heroes wear capes",
+  "Stonks",
+  "My disappointment is immeasurable",
+  "I've made a huge mistake",
+  "That's the neat part — you don't",
+  "Reality is often disappointing",
+  "I'm gonna do what's called a pro-gamer move",
+  "Have you tried turning it off and on again?",
+  "Is this a butterfly?",
+  "You played yourself",
+  "This isn't even my final form",
+  "Pathetic",
+  "Coincidence? I think not",
+  "Somewhere, somehow, someone is proud of you",
+  "Current mood",
+  "Do you have a moment to talk about our lord and savior...",
+  "Not today, Satan",
+  "Roll safe",
+  "You can't just call everything a meme",
+  "Impossible. Perhaps the archives are incomplete.",
+  "Hello there",
+  "They had us in the first half, not gonna lie",
+  "Wholesome 100",
+  "You absolute walnut",
+  "That's a paddlin'",
+  "The audacity",
+];
+
+const LIBRARY = [
+  { name: "Distracted BF",    url: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Boyfriend_and_girlfriend_%28meme_template%29.png/480px-Boyfriend_and_girlfriend_%28meme_template%29.png" },
+  { name: "Two buttons",       url: "https://knowyourmeme.com/photos/1264070-two-buttons" },
+  { name: "Drake yes/no",      url: "https://i.kym-cdn.com/photos/images/newsfeed/001/249/704/be0.png" },
+  { name: "Woman yelling at cat", url: "https://i.kym-cdn.com/entries/icons/facebook/000/030/725/womanyellingcat.jpg" },
+  { name: "Running away balloon", url: "https://i.kym-cdn.com/entries/icons/facebook/000/028/489/pepecrying.jpg" },
+  { name: "Change my mind",    url: "https://i.kym-cdn.com/entries/icons/facebook/000/028/028/crowder.jpg" },
+];
+
+let state = {
+  roomCode: '',
+  players: [],     // [{name, score, submitted, isJudge}]
+  currentImage: null,
+  roundActive: false,
+  roundNum: 0,
+  submissions: {},  // {playerName: phrase}
+  judgePlayer: '',
+  playerName: '',
+  playerPhrases: [],
+  selectedPhrase: null,
+  currentScreen: 'landing',
+};
+
+// ══ NAVIGATION ═════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + id);
+  if (el) el.classList.add('active');
+  state.currentScreen = id;
+}
+
+// ══ LANDING ════════════════════════════════════════════════════════════
+function goHostSetup() {
+  state.roomCode = genCode();
+  document.getElementById('lobby-code').textContent = state.roomCode;
+  document.getElementById('tv-code').textContent = state.roomCode;
+  refreshJudgeSelect();
+  buildLibraryGrid();
+  showScreen('host-lobby');
+  hostTab('lobby');
+}
+
+function goTV() {
+  if (!state.roomCode) {
+    state.roomCode = genCode();
+    document.getElementById('tv-code').textContent = state.roomCode;
+  }
+  renderTV();
+  showScreen('tv');
+}
+
+function joinGame() {
+  const name = document.getElementById('join-name').value.trim();
+  const code = document.getElementById('join-code').value.trim().toUpperCase();
+  const err = document.getElementById('landing-error');
+  if (!name) { err.textContent = 'Enter your name.'; return; }
+  if (!state.roomCode) { err.textContent = 'No active room found. Ask the host to open the TV display first.'; return; }
+  if (code !== state.roomCode) { err.textContent = 'Room code not found. Check with the host.'; return; }
+  err.textContent = '';
+  state.playerName = name;
+  if (!state.players.find(p => p.name === name)) {
+    state.players.push({ name, score: 0, submitted: false, isJudge: false });
+  }
+  refreshLobbyPlayers();
+  refreshJudgeSelect();
+  renderTV();
+  goPlayerScreen();
+}
+
+// ══ HOST TABS ══════════════════════════════════════════════════════════
+function hostTab(tab) {
+  ['lobby','round','submissions','scores'].forEach(t => {
+    document.getElementById('htab-' + t).style.display = t === tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab-bar .tab').forEach((btn, i) => {
+    const tabs = ['lobby','round','submissions','scores'];
+    btn.classList.toggle('active', tabs[i] === tab);
+  });
+  if (tab === 'submissions') renderHostSubmissions();
+  if (tab === 'scores') renderHostScores();
+  if (tab === 'round') syncRoundPreview();
+}
+
+// ══ LOBBY ══════════════════════════════════════════════════════════════
+function genCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let c = '';
+  for (let i = 0; i < 6; i++) c += chars[Math.floor(Math.random() * chars.length)];
+  return c;
+}
+
+function regenCode() {
+  state.roomCode = genCode();
+  document.getElementById('lobby-code').textContent = state.roomCode;
+  document.getElementById('tv-code').textContent = state.roomCode;
+}
+
+function addDemoPlayers() {
+  const names = ['Alex', 'Jordan', 'Sam', 'Riley'];
+  names.forEach(n => {
+    if (!state.players.find(p => p.name === n))
+      state.players.push({ name: n, score: 0, submitted: false, isJudge: false });
+  });
+  refreshLobbyPlayers();
+  refreshJudgeSelect();
+  renderTV();
+  toast('Demo players added!');
+}
+
+function refreshLobbyPlayers() {
+  const el = document.getElementById('lobby-players');
+  const count = document.getElementById('player-count');
+  count.textContent = state.players.length;
+  if (!state.players.length) {
+    el.innerHTML = '<span style="color:var(--text3);font-size:13px;">No players yet</span>';
+    return;
+  }
+  const colors = ['badge','badge-purple','badge-pink'];
+  el.innerHTML = state.players.map((p,i) =>
+    `<span class="${colors[i % colors.length]}">${p.name} <span style="font-size:10px;">${p.score}</span></span>`
+  ).join('');
+}
+
+function refreshJudgeSelect() {
+  const sel = document.getElementById('judge-select');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Select judge —</option>' +
+    state.players.map(p => `<option value="${p.name}"${p.name===cur?' selected':''}>${p.name}</option>`).join('');
+}
+
+// ══ ROUND SETUP ════════════════════════════════════════════════════════
+function buildLibraryGrid() {
+  const grid = document.getElementById('lib-grid');
+  grid.innerHTML = LIBRARY.map((item, i) =>
+    `<div class="lib-thumb" id="lib-${i}" onclick="pickLibrary(${i})">${item.name}</div>`
+  ).join('');
+}
+
+function pickLibrary(i) {
+  document.querySelectorAll('.lib-thumb').forEach(el => el.classList.remove('selected'));
+  document.getElementById('lib-' + i).classList.add('selected');
+  setImage(LIBRARY[i].url);
+}
+
+function handleUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => setImage(ev.target.result);
+  reader.readAsDataURL(file);
+}
+
+function loadFromUrl() {
+  const url = document.getElementById('host-url').value.trim();
+  if (url) setImage(url);
+}
+
+function setImage(src) {
+  state.currentImage = src;
+  const makeImg = () => `<img src="${src}" onerror="this.parentElement.innerHTML='<span class=placeholder-text>Could not load image</span>'">`;
+  document.getElementById('host-preview').innerHTML = makeImg();
+  syncRoundPreview();
+  updateTvImage();
+  updatePlayerImage();
+}
+
+function syncRoundPreview() {
+  const el = document.getElementById('host-sub-preview');
+  if (state.currentImage) {
+    el.innerHTML = `<img src="${state.currentImage}" style="max-width:100%;max-height:120px;object-fit:contain;">`;
+  }
+}
+
+function startRound() {
+  const judge = document.getElementById('judge-select').value;
+  const err = document.getElementById('round-error');
+  if (!judge) { err.textContent = 'Please select a judge.'; return; }
+  if (!state.currentImage) { err.textContent = 'Please select an image.'; return; }
+  if (state.players.length < 2) { err.textContent = 'Add at least 2 players in the lobby.'; return; }
+  err.textContent = '';
+
+  state.roundActive = true;
+  state.roundNum++;
+  state.judgePlayer = judge;
+  state.submissions = {};
+  state.players.forEach(p => {
+    p.submitted = false;
+    p.isJudge = p.name === judge;
+  });
+
+  const phraseCount = parseInt(document.getElementById('phrase-count').value);
+  state.players.forEach(p => {
+    if (p.name !== judge) {
+      const shuffled = [...PHRASES].sort(() => Math.random() - 0.5);
+      p.phrases = shuffled.slice(0, phraseCount);
+    }
+  });
+
+  renderTV();
+  updateTvImage();
+  refreshHostSubmissions();
+
+  if (state.playerName && state.playerName !== judge) {
+    const me = state.players.find(p => p.name === state.playerName);
+    if (me) state.playerPhrases = me.phrases || [];
+    state.selectedPhrase = null;
+    renderPlayerPhrases();
+    showPlayerGameArea();
+  } else if (state.playerName === judge) {
+    showPlayerJudgeWait();
+  }
+
+  hostTab('submissions');
+  toast('Round ' + state.roundNum + ' started!');
+}
+
+// ══ SUBMISSIONS ════════════════════════════════════════════════════════
+function refreshHostSubmissions() {
+  renderHostSubmissions();
+  document.getElementById('sub-count').textContent = Object.keys(state.submissions).length;
+}
+
+function renderHostSubmissions() {
+  const el = document.getElementById('submissions-list');
+  const keys = Object.keys(state.submissions);
+  if (!keys.length) {
+    const pending = state.players.filter(p => !p.isJudge && !p.submitted).map(p => p.name);
+    el.innerHTML = `<p class="text-muted">Waiting for: ${pending.join(', ') || 'everyone submitted!'}</p>`;
+    return;
+  }
+  el.innerHTML = keys.map(name =>
+    `<div class="submission-row" id="subrow-${esc(name)}" style="margin-bottom:8px;">
+      <div>
+        <div class="submission-player">${name}</div>
+        <div class="submission-phrase">"${state.submissions[name]}"</div>
+      </div>
+      <button class="btn btn-winner btn-sm" onclick="pickWinner('${name}')">Winner</button>
+    </div>`
+  ).join('');
+}
+
+function renderHostScores() {
+  const el = document.getElementById('score-list-host');
+  if (!state.players.length) { el.innerHTML = '<p class="text-muted">No scores yet.</p>'; return; }
+  const sorted = [...state.players].sort((a,b) => b.score - a.score);
+  el.innerHTML = sorted.map((p,i) =>
+    `<div class="submission-row" style="margin-bottom:8px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:13px;color:var(--text3);min-width:18px;">${i+1}.</span>
+        <span style="font-weight:500;">${p.name}</span>
+        ${p.isJudge ? '<span class="badge" style="font-size:10px;">judge</span>' : ''}
+      </div>
+      <span class="score-tag">${p.score}</span>
+    </div>`
+  ).join('');
+}
+
+function resetScores() {
+  state.players.forEach(p => p.score = 0);
+  renderHostScores();
+  renderTV();
+  toast('Scores reset.');
+}
+
+function pickWinner(name) {
+  const player = state.players.find(p => p.name === name);
+  if (!player) return;
+  player.score++;
+  const phrase = state.submissions[name] || '';
+
+  document.getElementById('tv-caption').textContent = `"${phrase}"`;
+  document.getElementById('tv-caption').classList.add('winner-flash');
+  setTimeout(() => document.getElementById('tv-caption').classList.remove('winner-flash'), 1200);
+
+  const row = document.getElementById('subrow-' + esc(name));
+  if (row) { row.classList.add('winner-row'); row.querySelector('button').disabled = true; }
+
+  renderTV();
+  if (state.playerName) {
+    document.getElementById('player-score-badge').textContent =
+      (state.players.find(p => p.name === state.playerName) || {}).score || 0;
+  }
+  toast(`${name} wins the round! 🎉`);
+  setTimeout(() => {
+    state.submissions = {};
+    state.roundActive = false;
+    state.players.forEach(p => { p.submitted = false; p.isJudge = false; });
+    refreshHostSubmissions();
+    renderTV();
+    if (state.playerName) resetPlayerForNewRound();
+  }, 2500);
+}
+
+// ══ TV ═════════════════════════════════════════════════════════════════
+function renderTV() {
+  document.getElementById('tv-code').textContent = state.roomCode || '——';
+  document.getElementById('tv-round-info').textContent = state.roundActive
+    ? `Round ${state.roundNum} · Judge: ${state.judgePlayer}`
+    : 'Waiting to start';
+
+  const pl = document.getElementById('tv-players-list');
+  pl.innerHTML = state.players.length
+    ? state.players.map(p => `
+        <div class="tv-player-row ${p.isJudge ? 'judge' : p.submitted ? 'submitted' : ''}">
+          <div><span class="pname">${p.name}</span>${p.isJudge ? '<span class="ptag">judge</span>' : p.submitted ? '<span class="ptag">✓</span>' : ''}</div>
+          <span class="pscore">${p.score}</span>
+        </div>`).join('')
+    : '<div style="font-family:DM Sans,sans-serif;font-size:13px;color:rgba(255,255,255,0.25);">No players yet</div>';
+
+  const subs = document.getElementById('tv-subs-list');
+  const nonJudge = state.players.filter(p => !p.isJudge);
+  subs.innerHTML = nonJudge.length
+    ? nonJudge.map(p => `
+        <div class="tv-sub-row ${p.submitted ? 'received' : ''}">
+          <div class="tv-sub-dot"></div>${p.name}${p.submitted ? ' — submitted' : ''}
+        </div>`).join('')
+    : '<div class="tv-sub-row">Waiting for round...</div>';
+}
+
+function updateTvImage() {
+  if (!state.currentImage) return;
+  document.getElementById('tv-meme-frame').innerHTML =
+    `<img src="${state.currentImage}" onerror="this.parentElement.innerHTML='<span class=tv-meme-placeholder>Image unavailable</span>'">`;
+}
+
+// ══ PLAYER ═════════════════════════════════════════════════════════════
+function goPlayerScreen() {
+  document.getElementById('player-greeting').textContent = `Hey, ${state.playerName}!`;
+  document.getElementById('player-room-label').textContent = `Room ${state.roomCode}`;
+  const me = state.players.find(p => p.name === state.playerName);
+  document.getElementById('player-score-badge').textContent = me ? me.score : 0;
+  if (state.roundActive) showPlayerGameArea();
+  else {
+    document.getElementById('player-waiting-msg').style.display = 'block';
+    document.getElementById('player-game-area').style.display = 'none';
+  }
+  showScreen('player');
+}
+
+function showPlayerGameArea() {
+  document.getElementById('player-waiting-msg').style.display = 'none';
+  document.getElementById('player-game-area').style.display = 'block';
+  document.getElementById('player-status-pill').className = 'status-pill active';
+  document.getElementById('player-status-pill').innerHTML = '<span class="dot"></span>Round active';
+  updatePlayerImage();
+  const isJudge = state.playerName === state.judgePlayer;
+  document.getElementById('player-judge-msg').style.display = isJudge ? 'block' : 'none';
+  document.getElementById('player-phrase-area').style.display = isJudge ? 'none' : 'block';
+  document.getElementById('judge-pick-area').style.display = 'none';
+  if (!isJudge) {
+    state.playerPhrases = (state.players.find(p => p.name === state.playerName) || {}).phrases || state.playerPhrases;
+    renderPlayerPhrases();
+  }
+}
+
+function showPlayerJudgeWait() {
+  showPlayerGameArea();
+}
+
+function updatePlayerImage() {
+  if (!state.currentImage) return;
+  const frame = document.getElementById('player-meme-frame');
+  frame.innerHTML = `<img src="${state.currentImage}" style="max-width:100%;max-height:220px;object-fit:contain;" onerror="this.parentElement.innerHTML='<span style=color:var(--text3);font-size:13px;>Image unavailable</span>'">`;
+}
+
+function renderPlayerPhrases() {
+  const list = document.getElementById('phrase-list');
+  list.innerHTML = state.playerPhrases.map((phrase, i) =>
+    `<div class="phrase-card ${state.selectedPhrase === phrase ? 'selected' : ''}" onclick="selectPhrase(${i})">
+      <span class="phrase-num">${i+1}</span>
+      ${phrase}
+    </div>`
+  ).join('');
+  document.getElementById('submit-btn').disabled = false;
+  document.getElementById('submit-feedback').textContent = '';
+}
+
+function selectPhrase(i) {
+  state.selectedPhrase = state.playerPhrases[i];
+  document.getElementById('custom-phrase-input').value = '';
+  renderPlayerPhrases();
+}
+
+function useCustomPhrase() {
+  const val = document.getElementById('custom-phrase-input').value.trim();
+  if (!val) return;
+  state.selectedPhrase = val;
+  renderPlayerPhrases();
+  document.querySelectorAll('.phrase-card').forEach(c => c.classList.remove('selected'));
+  toast('Custom phrase ready to submit!');
+}
+
+function submitPhrase() {
+  if (!state.selectedPhrase) {
+    document.getElementById('submit-feedback').textContent = 'Pick a phrase or write your own first.';
+    return;
+  }
+  const me = state.players.find(p => p.name === state.playerName);
+  if (me) me.submitted = true;
+  state.submissions[state.playerName] = state.selectedPhrase;
+
+  document.getElementById('submit-btn').disabled = true;
+  document.getElementById('submit-feedback').textContent = 'Submitted! Waiting for the judge...';
+  document.getElementById('player-status-pill').className = 'status-pill submitted';
+  document.getElementById('player-status-pill').innerHTML = '<span class="dot"></span>Submitted';
+  document.querySelectorAll('.phrase-card').forEach(c => { if(c.classList.contains('selected')) c.classList.add('submitted'); });
+
+  renderTV();
+  refreshHostSubmissions();
+
+  if (state.judgePlayer === state.playerName) {
+    renderJudgeList();
+  }
+  toast('Phrase submitted!');
+}
+
+function renderJudgeList() {
+  const area = document.getElementById('judge-pick-area');
+  const list = document.getElementById('judge-list');
+  const keys = Object.keys(state.submissions);
+  if (!keys.length) return;
+  area.style.display = 'block';
+  list.innerHTML = keys.map(name =>
+    `<div class="judge-view-phrase">
+      <span>"${state.submissions[name]}"</span>
+      <button class="btn btn-winner btn-sm" onclick="pickWinner('${name}')">Pick</button>
+    </div>`
+  ).join('');
+}
+
+function resetPlayerForNewRound() {
+  state.selectedPhrase = null;
+  document.getElementById('player-waiting-msg').style.display = 'block';
+  document.getElementById('player-game-area').style.display = 'none';
+  document.getElementById('player-status-pill').className = 'status-pill waiting';
+  document.getElementById('player-status-pill').innerHTML = '<span class="dot"></span>Waiting';
+  const me = state.players.find(p => p.name === state.playerName);
+  if (me) document.getElementById('player-score-badge').textContent = me.score;
+}
+
+// ══ UTILS ══════════════════════════════════════════════════════════════
+function toast(msg, dur = 2600) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), dur);
+}
+
+function esc(s) { return s.replace(/[^a-zA-Z0-9]/g, '_'); }
+
+// Init
+state.roomCode = genCode();
+</script>
+</body>
+</html>
